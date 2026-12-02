@@ -29,7 +29,7 @@ const PORTA = Number(process.env.PORTA_PRESENTES) || 4027;
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "assets-originais", "materiais-campanha-2027");
 
 // Somente os arquivos públicos da coleção.
-const PERMITIDO = /^casa-acp-(calendario|planner|complementos)-2027-(impressao|preenchivel|preenchivel-v2)\.pdf$|^casa-acp-(calendario|planner|complementos)-2027-editavel\.pptx$/;
+const PERMITIDO = /^casa-acp-(calendario|planner|complementos)-2027-(impressao|preenchivel|preenchivel-v2|preenchivel-v3|impressao-v2)\.pdf$|^casa-acp-(calendario|planner|complementos)-2027-editavel\.pptx$/;
 
 // Os PDFs preenchíveis revisados (v2) ficam na subpasta de revisão, com os
 // nomes originais enviados pelas clientes. Os arquivos NÃO são copiados nem renomeados.
@@ -38,6 +38,12 @@ const ORIGINAL_DA_REVISAO = {
   "casa-acp-calendario-2027-preenchivel-v2.pdf": "Casa_ACP_2027_Calendario_Preenchivel_Compatibilidade.pdf",
   "casa-acp-planner-2027-preenchivel-v2.pdf": "Casa_ACP_2027_Planner_Preenchivel_Compatibilidade.pdf",
   "casa-acp-complementos-2027-preenchivel-v2.pdf": "Casa_ACP_2027_Complementos_Preenchivel_Compatibilidade.pdf",
+  "casa-acp-calendario-2027-preenchivel-v3.pdf": "Casa_ACP_2027_Calendario_Preenchivel_Compatibilidade.pdf",
+  "casa-acp-planner-2027-preenchivel-v3.pdf": "Casa_ACP_2027_Planner_Preenchivel_Compatibilidade.pdf",
+  "casa-acp-complementos-2027-preenchivel-v3.pdf": "Casa_ACP_2027_Complementos_Preenchivel_Compatibilidade.pdf",
+  "casa-acp-calendario-2027-impressao-v2.pdf": "casa-acp-calendario-2027-impressao.pdf",
+  "casa-acp-planner-2027-impressao-v2.pdf": "casa-acp-planner-2027-impressao.pdf",
+  "casa-acp-complementos-2027-impressao-v2.pdf": "casa-acp-complementos-2027-impressao.pdf",
 };
 
 const MODO_CELULAR = process.env.MODO_CELULAR === "1";
@@ -87,7 +93,7 @@ createServer((req, res) => {
   }
 
   res.writeHead(200, {
-    "Content-Type": MIME[nome.split(".").pop()],
+    "Content-Type": /-v\d\.pdf$/.test(nome) ? "application/octet-stream" : MIME[nome.split(".").pop()],
     "Content-Length": tamanho,
     "Content-Disposition": `attachment; filename="${nome}"`,
     "X-Content-Type-Options": "nosniff",

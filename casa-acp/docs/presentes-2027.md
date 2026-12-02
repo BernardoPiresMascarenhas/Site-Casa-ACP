@@ -268,3 +268,46 @@ Nada precisa ser reenviado: os arquivos antigos seguem no Blob com as URLs origi
 5. Não apague os `-v2` do Blob: como o nome é versionado, mantê-los não atrapalha e
    permite voltar à revisão depois.
 
+---
+
+## 8. Downloads como `application/octet-stream` (03/12/2026)
+
+**Problema:** no Safari do iPhone, o toque simples em PDF servido como `application/pdf` abria o
+visualizador interno (só o toque longo oferecia "Baixar arquivo"), mesmo com
+`Content-Disposition: attachment`. Teste em iPhone real: com `application/octet-stream` o toque
+simples mostra a confirmação nativa de download.
+
+**Solução (sem API, proxy ou JavaScript):** os 6 PDFs públicos são servidos direto do Blob como
+`application/octet-stream` + `Content-Disposition: attachment`, com a extensão `.pdf` e o conteúdo
+binário idênticos aos originais. Como o `-v2` antigo tem cache de 1 ano, usamos nomes novos:
+
+| Nome público atual | Origem | SHA-256 |
+|---|---|---|
+| casa-acp-calendario-2027-preenchivel-v3.pdf | revisão de dezembro | b710bdb6…145ca238f |
+| casa-acp-planner-2027-preenchivel-v3.pdf | revisão de dezembro | 42da9b3f…5844b |
+| casa-acp-complementos-2027-preenchivel-v3.pdf | revisão de dezembro | 38c6952b…628157 |
+| casa-acp-calendario-2027-impressao-v2.pdf | original de impressão | fdd4da92…05b00 |
+| casa-acp-planner-2027-impressao-v2.pdf | original de impressão | c6c31976…103ae |
+| casa-acp-complementos-2027-impressao-v2.pdf | original de impressão | 0423e02b…662ce3e |
+
+(Hashes completos em `lib/presentes2027.ts`.) Todos os nomes anteriores (originais, `-v2`) continuam
+no Blob como `application/pdf` e na configuração com `exibir: false`.
+
+Envio: `node --env-file=.env.local scripts/enviar-presentes-2027-blob.mjs` (sem sobrescrita nos nomes versionados).
+
+### Verificação após o deploy
+```bash
+B=https://i38lxrojt9ommk6j.public.blob.vercel-storage.com/presentes-2027
+for f in casa-acp-{calendario,planner,complementos}-2027-{preenchivel-v3,impressao-v2}.pdf; do
+  curl -sI "$B/$f?download=1" | grep -i -E "^(HTTP|content-type|content-disposition)"
+  curl -s "$B/$f?download=1" | sha256sum
+done
+```
+Esperado: `200`, `application/octet-stream`, `attachment; filename="<nome>"` e os hashes acima.
+
+### Como restaurar (se algo falhar)
+- Voltar ao `application/pdf` com download direto: em `lib/presentes2027.ts`, `exibir: false` nos itens
+  `-v3`/`-impressao-v2` e `exibir: true` nos itens `-v2` (preenchíveis) e originais (impressão). Commit e push.
+- Voltar às versões de novembro: além disso, `exibir: true` nos `...-preenchivel.pdf` e `false` nos `-v2`.
+- Ou `git revert` do commit desta alteração. Nada precisa ser reenviado ao Blob.
+
