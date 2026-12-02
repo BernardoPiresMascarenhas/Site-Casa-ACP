@@ -35,7 +35,7 @@ export default function BotaoDownload({ arquivo }: { arquivo: Arquivo }) {
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="font-lato text-[15px] font-semibold leading-snug text-marrom/60">
-            {arquivo.rotulo}
+            {arquivo.titulo}
           </span>
           <span className="mt-0.5 font-lato text-xs text-marrom/60">
             {formato.sigla} · Indisponível no momento
@@ -46,6 +46,8 @@ export default function BotaoDownload({ arquivo }: { arquivo: Arquivo }) {
   }
 
   const tamanho = tamanhoLegivel(arquivo.bytes);
+  // A opção de preenchimento digital é a principal: destaque discreto, na mesma paleta.
+  const destaque = arquivo.versao === "Preenchível";
 
   return (
     <a
@@ -53,7 +55,9 @@ export default function BotaoDownload({ arquivo }: { arquivo: Arquivo }) {
       download={arquivo.nomeArquivo}
       type={formato.mime}
       aria-label={`${arquivo.rotulo} (${formato.nome}, ${tamanho})`}
-      className="group/botao flex min-h-[68px] items-center gap-4 rounded-2xl border border-marrom/10 bg-white/70 px-4 py-3 outline-none transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-terracota/35 hover:bg-white hover:shadow-[0_14px_30px_-20px_rgba(75,58,42,0.45)] focus-visible:border-terracota focus-visible:ring-2 focus-visible:ring-terracota/40 active:translate-y-0 active:scale-[0.99] active:shadow-none motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:px-5"
+      className={`group/botao flex min-h-[68px] items-center gap-4 rounded-2xl border px-4 py-3 outline-none ${
+        destaque ? "border-salvia/40 bg-salvia/[0.08]" : "border-marrom/10 bg-white/70"
+      }  transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-terracota/35 hover:bg-white hover:shadow-[0_14px_30px_-20px_rgba(75,58,42,0.45)] focus-visible:border-terracota focus-visible:ring-2 focus-visible:ring-terracota/40 active:translate-y-0 active:scale-[0.99] active:shadow-none motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:px-5`}
     >
       <span
         aria-hidden="true"
@@ -63,7 +67,10 @@ export default function BotaoDownload({ arquivo }: { arquivo: Arquivo }) {
       </span>
 
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="font-lato text-[15px] font-semibold leading-snug text-marrom">{arquivo.rotulo}</span>
+        <span className="font-lato text-[15px] font-semibold leading-snug text-marrom">{arquivo.titulo}</span>
+        {arquivo.auxiliar && (
+          <span className="mt-0.5 font-lato text-[13px] leading-snug text-marrom/80">{arquivo.auxiliar}</span>
+        )}
         <span className="mt-0.5 font-lato text-xs text-marrom/75">
           {formato.nome === "PDF" ? "PDF" : `${formato.nome} (.pptx)`} · {tamanho}
         </span>

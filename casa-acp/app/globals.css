@@ -1,3 +1,11 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Âncoras internas (ex.: "Como preencher pelo celular?") sem rolagem animada
+   para quem pediu movimento reduzido no sistema. */
+@media (prefers-reduced-motion: reduce) {
+  html.scroll-smooth {
+    scroll-behavior: auto;
+  }
+}

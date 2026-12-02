@@ -1,8 +1,9 @@
 import Image from "next/image";
+import { Smartphone } from "lucide-react";
 import BotaoDownload from "./BotaoDownload";
 import Revelar from "./Revelar";
 import { FONTE_GARAMOND } from "./fonte";
-import type { Material } from "@/lib/presentes2027";
+import { arquivosVisiveis, type Material } from "@/lib/presentes2027";
 
 const SOMBRA_PAPEL = "shadow-[0_22px_45px_-22px_rgba(75,58,42,0.5)]";
 
@@ -79,6 +80,7 @@ type CartaoMaterialProps = {
 export default function CartaoMaterial({ material, indice }: CartaoMaterialProps) {
   const invertido = indice % 2 === 1;
   const idTitulo = `material-${material.id}`;
+  const arquivos = arquivosVisiveis(material);
 
   return (
     <article aria-labelledby={idTitulo} className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
@@ -103,9 +105,18 @@ export default function CartaoMaterial({ material, indice }: CartaoMaterialProps
         </p>
 
         <ul className="mt-8 flex flex-col gap-3" aria-label={`Downloads: ${material.titulo}`}>
-          {material.arquivos.map((arquivo) => (
+          {arquivos.map((arquivo) => (
             <li key={arquivo.nomeArquivo}>
               <BotaoDownload arquivo={arquivo} />
+              {arquivo.versao === "Preenchível" && arquivo.disponivel && (
+                <a
+                  href="#como-preencher"
+                  className="mt-2 ml-1 inline-flex min-h-[44px] items-center gap-2 rounded-full px-2 font-lato text-[13px] font-medium text-marrom/80 underline decoration-terracota/40 underline-offset-4 outline-none transition-colors hover:text-terracota hover:decoration-terracota focus-visible:text-terracota focus-visible:ring-2 focus-visible:ring-terracota/50"
+                >
+                  <Smartphone className="h-4 w-4 text-salvia" aria-hidden="true" />
+                  Como preencher pelo celular?
+                </a>
+              )}
             </li>
           ))}
         </ul>

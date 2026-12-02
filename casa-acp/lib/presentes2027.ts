@@ -42,6 +42,19 @@ export type Arquivo = {
   /** Nome curto da versão, exibido em destaque. */
   versao: "Para impressão" | "Preenchível" | "Editável";
   formato: FormatoArquivo;
+  /**
+   * Texto curto exibido no botão da prévia simplificada
+   * (ex.: "Preencher digitalmente"). O `rotulo` completo segue para leitores de tela.
+   */
+  titulo: string;
+  /** Linha auxiliar opcional abaixo do título. */
+  auxiliar?: string;
+  /**
+   * `false` esconde o botão da interface pública SEM apagar nada: o arquivo,
+   * o hash e a configuração continuam aqui para restaurar depois.
+   * Omitido = visível.
+   */
+  exibir?: boolean;
   nomeArquivo: string;
   /** Tamanho real do arquivo original, em bytes. */
   bytes: number;
@@ -71,6 +84,13 @@ export type Material = {
   imagens: Imagem[];
   arquivos: Arquivo[];
 };
+
+/** Arquivos que aparecem hoje para o público (os demais ficam guardados na configuração). */
+export function arquivosVisiveis(material: Material): Arquivo[] {
+  // Preenchimento digital primeiro (opção principal), depois impressão.
+  const ordem = (arquivo: Arquivo) => (arquivo.versao === "Preenchível" ? 0 : 1);
+  return material.arquivos.filter((arquivo) => arquivo.exibir !== false).sort((a, b) => ordem(a) - ordem(b));
+}
 
 export function urlDoArquivo(arquivo: Arquivo): string {
   const url = `${DOWNLOADS_BASE_URL}/${arquivo.nomeArquivo}`;
@@ -110,15 +130,30 @@ export const MATERIAIS: Material[] = [
         rotulo: "Baixar calendário para impressão",
         versao: "Para impressão",
         formato: "pdf",
+        titulo: "Imprimir (PDF)",
         nomeArquivo: "casa-acp-calendario-2027-impressao.pdf",
         bytes: 11928293,
         sha256: "fdd4da924600d4fb46fb6b2acdc1f4b8bf5ba1110c22ddd19c9a8ea767c05b00",
         disponivel: true,
       },
       {
-        rotulo: "Baixar calendário preenchível",
+        rotulo: "Baixar calendário para preenchimento digital",
         versao: "Preenchível",
         formato: "pdf",
+        titulo: "Preencher digitalmente",
+        auxiliar: "Celular, tablet ou computador.",
+        nomeArquivo: "casa-acp-calendario-2027-preenchivel-v2.pdf",
+        bytes: 12027079,
+        sha256: "b710bdb631cb9f8a8afc8bfbdc9c2b001a73d42470dd4eb7ef10931145ca238f",
+        disponivel: true,
+      },
+      {
+        rotulo: "Baixar calendário preenchível",
+        // Versão anterior (nov/2026), guardada para restauração. Ver docs/presentes-2027.md.
+        versao: "Preenchível",
+        formato: "pdf",
+        titulo: "Preencher digitalmente",
+        exibir: false,
         nomeArquivo: "casa-acp-calendario-2027-preenchivel.pdf",
         bytes: 12023770,
         sha256: "7299089805856beedcfe2ec2b50142b944280038ce61c6dd98df2f9ee2963c3e",
@@ -128,6 +163,8 @@ export const MATERIAIS: Material[] = [
         rotulo: "Baixar calendário editável",
         versao: "Editável",
         formato: "pptx",
+        titulo: "Editar no PowerPoint",
+        exibir: false, // retirado da prévia (dez/2026); aguardando validação das clientes
         nomeArquivo: "casa-acp-calendario-2027-editavel.pptx",
         bytes: 7872824,
         sha256: "4daa9734189e3704839307f03648624af6f273de7552d393446f570b5a1c1b72",
@@ -157,15 +194,30 @@ export const MATERIAIS: Material[] = [
         rotulo: "Baixar planner para impressão",
         versao: "Para impressão",
         formato: "pdf",
+        titulo: "Imprimir (PDF)",
         nomeArquivo: "casa-acp-planner-2027-impressao.pdf",
         bytes: 3840039,
         sha256: "c6c3197646c04d565cfc0f8f7013c82320ca0c3bd2d6261e2945da9fc98103ae",
         disponivel: true,
       },
       {
-        rotulo: "Baixar planner preenchível",
+        rotulo: "Baixar planner para preenchimento digital",
         versao: "Preenchível",
         formato: "pdf",
+        titulo: "Preencher digitalmente",
+        auxiliar: "Celular, tablet ou computador.",
+        nomeArquivo: "casa-acp-planner-2027-preenchivel-v2.pdf",
+        bytes: 3862500,
+        sha256: "42da9b3fb4d03e63780f74890482260f9829fe89a5a52116c500b4fa9335844b",
+        disponivel: true,
+      },
+      {
+        rotulo: "Baixar planner preenchível",
+        // Versão anterior (nov/2026), guardada para restauração. Ver docs/presentes-2027.md.
+        versao: "Preenchível",
+        formato: "pdf",
+        titulo: "Preencher digitalmente",
+        exibir: false,
         nomeArquivo: "casa-acp-planner-2027-preenchivel.pdf",
         bytes: 3861553,
         sha256: "206ea7680da05ea003ae5e2e8a7291e4f7a3db961b8ac90a369f2bd32b9ca59a",
@@ -175,6 +227,8 @@ export const MATERIAIS: Material[] = [
         rotulo: "Baixar planner editável",
         versao: "Editável",
         formato: "pptx",
+        titulo: "Editar no PowerPoint",
+        exibir: false, // retirado da prévia (dez/2026); aguardando validação das clientes
         nomeArquivo: "casa-acp-planner-2027-editavel.pptx",
         bytes: 4533022,
         sha256: "6874314b7740fe73275500a661e61a71088e31e37d9032014b5bd3d29a34cf5b",
@@ -211,15 +265,30 @@ export const MATERIAIS: Material[] = [
         rotulo: "Baixar complementos para impressão",
         versao: "Para impressão",
         formato: "pdf",
+        titulo: "Imprimir (PDF)",
         nomeArquivo: "casa-acp-complementos-2027-impressao.pdf",
         bytes: 1151442,
         sha256: "0423e02bd687a8d0a2eb05b47b10cdd119e7651bdde080cd54a749abe662ce3e",
         disponivel: true,
       },
       {
-        rotulo: "Baixar complementos preenchíveis",
+        rotulo: "Baixar complementos para preenchimento digital",
         versao: "Preenchível",
         formato: "pdf",
+        titulo: "Preencher digitalmente",
+        auxiliar: "Celular, tablet ou computador.",
+        nomeArquivo: "casa-acp-complementos-2027-preenchivel-v2.pdf",
+        bytes: 1156108,
+        sha256: "38c6952bdbdca1b812f7965c494a2031d0bc3cc8a9e6d949bcd841d99c628157",
+        disponivel: true,
+      },
+      {
+        rotulo: "Baixar complementos preenchíveis",
+        // Versão anterior (nov/2026), guardada para restauração. Ver docs/presentes-2027.md.
+        versao: "Preenchível",
+        formato: "pdf",
+        titulo: "Preencher digitalmente",
+        exibir: false,
         nomeArquivo: "casa-acp-complementos-2027-preenchivel.pdf",
         bytes: 1155743,
         sha256: "69314fb3a94ee93e2159a543b9a2b8fad9e8804c9842f405bae9d558b2cdb95e",
@@ -229,6 +298,8 @@ export const MATERIAIS: Material[] = [
         rotulo: "Baixar complementos editáveis",
         versao: "Editável",
         formato: "pptx",
+        titulo: "Editar no PowerPoint",
+        exibir: false, // retirado da prévia (dez/2026); aguardando validação das clientes
         nomeArquivo: "casa-acp-complementos-2027-editavel.pptx",
         bytes: 31519,
         sha256: "4b6fe083d0d2cbca9c1083b4dbce926adcde87562784072dd0be2075a6a07874",

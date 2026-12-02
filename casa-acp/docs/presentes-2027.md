@@ -188,3 +188,83 @@ Build e deploy. A página `/presentes-2027` continua no ar e indexável durante
 - [ ] Os 9 links testados em janela anônima, no computador e no celular.
 - [ ] Um campo preenchido e salvo em cada PDF preenchível, reaberto no Adobe Acrobat Reader.
 - [ ] Prévia de compartilhamento conferida (WhatsApp / Facebook Sharing Debugger).
+
+---
+
+## 7. Revisão de dezembro/2026 (prévia local — NÃO publicada)
+
+Origem: `assets-originais/materiais-campanha-2027/revisao-dezembro/` (ignorada pelo Git).
+Os 3 PDFs preenchíveis foram substituídos por versões revisadas de compatibilidade
+(mesmas páginas e campos; o AcroForm agora declara `/DR` e `/DA` com Helvetica, que os
+leitores móveis costumam exigir). Os arquivos **não foram alterados**; só ganharam nomes versionados.
+
+| Nome público (novo) | Arquivo recebido | Bytes | SHA-256 |
+|---|---|---:|---|
+| casa-acp-calendario-2027-preenchivel-v2.pdf | Casa_ACP_2027_Calendario_Preenchivel_Compatibilidade.pdf | 12027079 | b710bdb631cb9f8a8afc8bfbdc9c2b001a73d42470dd4eb7ef10931145ca238f |
+| casa-acp-planner-2027-preenchivel-v2.pdf | Casa_ACP_2027_Planner_Preenchivel_Compatibilidade.pdf | 3862500 | 42da9b3fb4d03e63780f74890482260f9829fe89a5a52116c500b4fa9335844b |
+| casa-acp-complementos-2027-preenchivel-v2.pdf | Casa_ACP_2027_Complementos_Preenchivel_Compatibilidade.pdf | 1156108 | 38c6952bdbdca1b812f7965c494a2031d0bc3cc8a9e6d949bcd841d99c628157 |
+
+**Restauração.** Nada foi apagado: as versões antigas continuam na pasta original, no Blob e em
+`lib/presentes2027.ts` com `exibir: false`. Para voltar ao estado anterior, troque `exibir`
+(antigas `true`, `-v2` `false`). Os PPTX também estão com `exibir: false`; para
+reexibi-los basta `true` (e ajustar os textos da página). A retirada do PowerPoint é
+**proposta para validação das clientes**.
+
+**Impressão.** Existe um único PDF de impressão por categoria (A4, sem sangria/marcas); não há
+arquivo separado para gráfica. Por isso há só o botão "Imprimir (PDF)". Se as clientes enviarem
+uma versão de gráfica, basta incluir um novo item em `arquivos`.
+
+### Deploy futuro (a fazer só com aprovação)
+
+1. `npx vercel env pull .env.local` e `node --env-file=.env.local scripts/enviar-presentes-2027-blob.mjs`
+   (envia apenas os 3 `-v2`, com `cacheControlMaxAge` de 1 ano; nomes versionados não são sobrescritos).
+2. Deploy normal. A variável `NEXT_PUBLIC_PRESENTES_2027_DOWNLOADS_URL` não muda.
+3. Conferir após o deploy:
+   ```bash
+   B=https://i38lxrojt9ommk6j.public.blob.vercel-storage.com/presentes-2027
+   for n in calendario planner complementos; do
+     curl -sI "$B/casa-acp-$n-2027-preenchivel-v2.pdf?download=1" | grep -i -E "^(HTTP|content-type|content-disposition|content-length|cache-control)"
+     curl -s "$B/casa-acp-$n-2027-preenchivel-v2.pdf?download=1" | sha256sum
+   done
+   ```
+   Esperado: `200`, `application/pdf`, `attachment`, tamanhos e hashes da tabela acima.
+   Confirme também que a página servida (`curl -s https://www.casaacp.com.br/presentes-2027 | grep -o 'preenchivel-v2'`) aponta para os `-v2`.
+4. Cache: como as URLs são novas, nenhum cache antigo as atinge; o HTML da página é revalidado pela Vercel a cada deploy. Nenhum cache global foi alterado.
+
+### Teste em celular real (prévia local, uma única origem)
+
+```bash
+npm run build && npx next start -p 3000                 # terminal 1
+MODO_CELULAR=1 HOST=0.0.0.0 node scripts/servir-presentes-2027.mjs   # terminal 2 (porta 4027)
+```
+O servidor entrega só os 9 nomes públicos + `-v2` e repassa o resto ao Next. O build usa o
+caminho relativo `/downloads/presentes-2027`, então não há URL `localhost` na página.
+- **Acesso do celular:** o IP do WSL (172.x) não é alcançável pela rede Wi-Fi. Use um túnel
+  temporário (ex.: `npx cloudflared tunnel --url http://localhost:4027`) ou, no Windows
+  (PowerShell admin), `netsh interface portproxy add v4tov4 listenport=4027 listenaddress=0.0.0.0 connectport=4027 connectaddress=<IP do WSL>`
+  + regra de firewall para a porta 4027, e abra `http://<IP do Windows na rede>:4027/presentes-2027`.
+  Encerre o túnel/remova o portproxy ao terminar.
+- **Roteiro manual:** abrir a página; baixar os 3 PDFs; abrir no Adobe Acrobat Reader; preencher campos
+  diferentes; digitar "Reunião, organização, reflexão, coração, manhã e experiência"; salvar; fechar
+  completamente; reabrir e conferir; testar a navegação mensal do planner.
+
+### Publicado em produção (02/12/2026)
+
+Os 3 PDFs `-v2` estão no Blob (`presentes-2027/`), com `Content-Type: application/pdf`,
+`Content-Disposition: attachment` (via `?download=1`), `Cache-Control: public, max-age=31536000`
+e hashes conferidos com a tabela acima. Os 9 arquivos anteriores continuam intactos no Blob.
+
+### Como restaurar os PDFs anteriores (se o teste em celular real apontar problema)
+
+Nada precisa ser reenviado: os arquivos antigos seguem no Blob com as URLs originais.
+
+1. Em `lib/presentes2027.ts`, em cada categoria (calendário, planner, complementos):
+   - no item `...-preenchivel-v2.pdf`, troque para `exibir: false`;
+   - no item `...-preenchivel.pdf` (versão anterior), troque `exibir: false` para `exibir: true`.
+2. Se quiser também reexibir o PowerPoint, troque `exibir: false` por `true` nos itens `.pptx`
+   (e reinclua o texto "Para editar a diagramação" na página, que foi removido).
+3. `npx tsc --noEmit && npm run build`, commit e push (a Vercel faz o deploy).
+4. Alternativa mais rápida: `git revert <commit desta atualização>` e push.
+5. Não apague os `-v2` do Blob: como o nome é versionado, mantê-los não atrapalha e
+   permite voltar à revisão depois.
+
