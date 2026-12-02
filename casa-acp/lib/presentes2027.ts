@@ -242,8 +242,7 @@ export const MATERIAIS: Material[] = [
     subtitulo: "Minha semana e Minhas travessias.",
     descricao:
       "Duas páginas reutilizáveis para organizar a semana ou escrever livremente. Imprima ou salve " +
-      "cópias independentes quantas vezes desejar; no PowerPoint, duplique os slides para personalizar " +
-      "o número de páginas.",
+      "cópias independentes quantas vezes desejar.",
     detalhes: "Duas páginas reutilizáveis",
     orientacao: "par",
     imagens: [
