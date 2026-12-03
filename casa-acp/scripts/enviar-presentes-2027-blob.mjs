@@ -1,8 +1,11 @@
 // Envia arquivos da Coleção 2027 para o Vercel Blob, com os nomes exatos.
 //
 // Uso:
-//   node --env-file=.env.local scripts/enviar-presentes-2027-blob.mjs            # só os 6 PDFs versionados (3 preenchíveis v3 + 3 impressão v2)
-//   node --env-file=.env.local scripts/enviar-presentes-2027-blob.mjs --todos    # os 9 originais + os 6 versionados
+//   node --env-file=.env.local scripts/enviar-presentes-2027-blob.mjs            # só os 2 PDFs de gráfica Wire-O (impressão v3)
+//   node --env-file=.env.local scripts/enviar-presentes-2027-blob.mjs --revisao  # os 6 versionados anteriores (3 preenchíveis v3 + 3 impressão v2)
+//   node --env-file=.env.local scripts/enviar-presentes-2027-blob.mjs --todos    # os 9 originais + os 6 anteriores + os 2 de gráfica
+//
+// Nomes versionados já enviados não são sobrescritos: reenviá-los falha de propósito.
 //
 // Os arquivos versionados têm nome versionado e NUNCA são sobrescritos: por isso recebem
 // cache longo (1 ano, imutável na prática). Os nomes antigos continuam no Blob.
@@ -41,6 +44,14 @@ const REVISAO = [
   ["casa-acp-complementos-2027-impressao-v2.pdf", "casa-acp-complementos-2027-impressao.pdf"],
 ].map(([nome, origem]) => ({ nome, origem, cache: UM_ANO, mime: "application/octet-stream" }));
 
+// Dezembro/2026 (2ª revisão): versões para gráfica com encadernação Wire-O (A4 + sangria de 3 mm)
+// substituem os PDFs de impressão do calendário e do planner. Mesma estratégia: octet-stream,
+// nome versionado, cache de 1 ano, conteúdo binário idêntico ao recebido.
+const GRAFICA = [
+  ["casa-acp-calendario-2027-impressao-v3.pdf", "revisao-impressao-grafica/Casa_ACP_2027_Calendario_Grafica_WireO (1).pdf"],
+  ["casa-acp-planner-2027-impressao-v3.pdf", "revisao-impressao-grafica/Casa_ACP_2027_Planner_Grafica_WireO.pdf"],
+].map(([nome, origem]) => ({ nome, origem, cache: UM_ANO, mime: "application/octet-stream" }));
+
 const ORIGINAIS = [
   "casa-acp-calendario-2027-impressao.pdf",
   "casa-acp-calendario-2027-preenchivel.pdf",
@@ -53,7 +64,11 @@ const ORIGINAIS = [
   "casa-acp-complementos-2027-editavel.pptx",
 ].map((nome) => ({ nome, origem: nome, cache: UM_DIA, mime: MIME[path.extname(nome)] }));
 
-const ARQUIVOS = process.argv.includes("--todos") ? [...ORIGINAIS, ...REVISAO] : REVISAO;
+const ARQUIVOS = process.argv.includes("--todos")
+  ? [...ORIGINAIS, ...REVISAO, ...GRAFICA]
+  : process.argv.includes("--revisao")
+    ? REVISAO
+    : GRAFICA;
 
 
 if (!process.env.BLOB_READ_WRITE_TOKEN) {

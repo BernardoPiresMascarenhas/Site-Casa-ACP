@@ -131,6 +131,18 @@ export const MATERIAIS: Material[] = [
         versao: "Para impressão",
         formato: "pdf",
         titulo: "Imprimir (PDF)",
+        // Versão para gráfica (encadernação Wire-O): A4 + sangria de 3 mm.
+        nomeArquivo: "casa-acp-calendario-2027-impressao-v3.pdf",
+        bytes: 11215645,
+        sha256: "9e0f05b6118675ce7b7cc7b966d96ddc79a9518c6f34cbc8af9753d1220341f7",
+        disponivel: true,
+      },
+      {
+        rotulo: "Baixar calendário para impressão",
+        versao: "Para impressão",
+        formato: "pdf",
+        titulo: "Imprimir (PDF)",
+        exibir: false, // anterior (A4 doméstico, octet-stream), guardado para restauração
         nomeArquivo: "casa-acp-calendario-2027-impressao-v2.pdf",
         bytes: 11928293,
         sha256: "fdd4da924600d4fb46fb6b2acdc1f4b8bf5ba1110c22ddd19c9a8ea767c05b00",
@@ -218,6 +230,18 @@ export const MATERIAIS: Material[] = [
         versao: "Para impressão",
         formato: "pdf",
         titulo: "Imprimir (PDF)",
+        // Versão para gráfica (encadernação Wire-O): A4 + sangria de 3 mm.
+        nomeArquivo: "casa-acp-planner-2027-impressao-v3.pdf",
+        bytes: 4078783,
+        sha256: "1a4073afab198680c66a84bd247eb71363ab0b4de952e68cfba00e5c291c6f7b",
+        disponivel: true,
+      },
+      {
+        rotulo: "Baixar planner para impressão",
+        versao: "Para impressão",
+        formato: "pdf",
+        titulo: "Imprimir (PDF)",
+        exibir: false, // anterior (A4 doméstico, octet-stream), guardado para restauração
         nomeArquivo: "casa-acp-planner-2027-impressao-v2.pdf",
         bytes: 3840039,
         sha256: "c6c3197646c04d565cfc0f8f7013c82320ca0c3bd2d6261e2945da9fc98103ae",

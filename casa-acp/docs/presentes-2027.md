@@ -311,3 +311,44 @@ Esperado: `200`, `application/octet-stream`, `attachment; filename="<nome>"` e o
 - Voltar às versões de novembro: além disso, `exibir: true` nos `...-preenchivel.pdf` e `false` nos `-v2`.
 - Ou `git revert` do commit desta alteração. Nada precisa ser reenviado ao Blob.
 
+
+---
+
+## 9. Impressão em gráfica com encadernação Wire-O (03/12/2026)
+
+As clientes aprovaram e enviaram versões próprias para gráfica do calendário e do planner.
+Origem: `assets-originais/materiais-campanha-2027/revisao-impressao-grafica/` (ignorada pelo Git).
+Os arquivos **não foram alterados**; só ganharam nomes versionados.
+
+| Nome público (novo) | Arquivo recebido | Bytes | SHA-256 |
+|---|---|---:|---|
+| casa-acp-calendario-2027-impressao-v3.pdf | Casa_ACP_2027_Calendario_Grafica_WireO (1).pdf | 11215645 | 9e0f05b6118675ce7b7cc7b966d96ddc79a9518c6f34cbc8af9753d1220341f7 |
+| casa-acp-planner-2027-impressao-v3.pdf | Casa_ACP_2027_Planner_Grafica_WireO.pdf | 4078783 | 1a4073afab198680c66a84bd247eb71363ab0b4de952e68cfba00e5c291c6f7b |
+
+Conferência dos PDFs: abrem sem erro, sem senha e sem campos de formulário. O calendário tem 14
+páginas de 303 × 216 mm (A4 horizontal + 3 mm de sangria, TrimBox A4); o planner tem 30 páginas de
+216 × 303 mm (A4 vertical + 3 mm de sangria; o arquivo não declara TrimBox). O formato final
+continua A4 na mesma orientação, por isso o texto "Imprima em A4, na orientação indicada" e os
+detalhes dos cartões não mudaram.
+
+Mesma estratégia da seção 8: `application/octet-stream`, `Content-Disposition: attachment` (via
+`?download=1`), `Cache-Control: public, max-age=31536000`, extensão `.pdf`, sem sobrescrita.
+Envio: `node --env-file=.env.local scripts/enviar-presentes-2027-blob.mjs` (padrão: só estes 2;
+`--revisao` reenvia os 6 da seção 8, `--todos` envia tudo).
+
+**Não mudaram:** os 3 preenchíveis `-v3` e o PDF de impressão dos complementos (`impressao-v2`).
+
+### Verificação
+```bash
+B=https://i38lxrojt9ommk6j.public.blob.vercel-storage.com/presentes-2027
+for f in casa-acp-{calendario,planner}-2027-impressao-v3.pdf; do
+  curl -sI "$B/$f?download=1" | grep -i -E "^(HTTP|content-type|content-disposition|content-length|cache-control)"
+  curl -s "$B/$f?download=1" | sha256sum
+done
+```
+
+### Como restaurar
+Nada precisa ser reenviado: os `impressao-v2` (A4 doméstico) e os originais continuam no Blob.
+Em `lib/presentes2027.ts`, no calendário e no planner, troque para `exibir: false` o item
+`...-impressao-v3.pdf` e remova o `exibir: false` do item `...-impressao-v2.pdf`. Commit e push
+(ou `git revert` do commit desta alteração).
